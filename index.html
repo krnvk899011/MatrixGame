@@ -1,0 +1,241 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Matrix Lab</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<header class="header">
+    <div class="brand">
+        <div class="logo">M</div>
+        <div>
+            <h1>Matrix Lab</h1>
+            <p>Интерактивная лаборатория теории игр</p>
+        </div>
+    </div>
+
+    <button class="secondary" onclick="toggleTheme()">
+        ☀ / ☾ Тема
+    </button>
+</header>
+
+<main class="container">
+
+    <section class="intro">
+        <span class="eyebrow">МАТЕМАТИЧЕСКИЕ МЕТОДЫ</span>
+        <h2>Графический метод решения<br>матричных игр</h2>
+        <p>
+            Исследуйте стратегии игроков, наблюдайте за изменением
+            выигрышей и находите оптимальное решение.
+        </p>
+    </section>
+
+    <div class="workspace">
+
+        <!-- Левая панель -->
+        <aside>
+
+            <section class="panel">
+                <span class="eyebrow">01 / ИСХОДНЫЕ ДАННЫЕ</span>
+                <h2>Платежная матрица</h2>
+
+                <div class="dimensions">
+                    <label>
+                        Строки
+                        <input id="rows" type="number"
+                               min="2" max="20" value="2">
+                    </label>
+
+                    <label>
+                        Столбцы
+                        <input id="cols" type="number"
+                               min="2" max="20" value="3">
+                    </label>
+                </div>
+
+                <button class="secondary full" onclick="createMatrix()">
+                    Создать матрицу
+                </button>
+
+                <div id="matrix"></div>
+
+                <div class="button-grid">
+                    <button class="secondary" onclick="transpose()">
+                        Aᵀ Транспонировать
+                    </button>
+
+                    <button class="secondary" onclick="randomMatrix()">
+                        Случайная
+                    </button>
+                </div>
+
+                <h3>Готовые примеры</h3>
+
+                <div class="button-grid">
+                    <button class="secondary" onclick="loadExample(32)">
+                        13.32
+                    </button>
+
+                    <button class="secondary" onclick="loadExample(33)">
+                        13.33
+                    </button>
+                </div>
+
+                <button class="primary full" onclick="solve(false)">
+                    Решить задачу →
+                </button>
+
+                <button class="secondary full" onclick="solve(true)">
+                    ▶ Пошаговая демонстрация
+                </button>
+
+                <p id="error" class="error"></p>
+            </section>
+
+            <section class="panel">
+                <h2>Границы игры</h2>
+
+                <div class="metrics">
+                    <div class="metric">
+                        <span>Нижнее значение α</span>
+                        <strong id="alpha">—</strong>
+                    </div>
+
+                    <div class="metric">
+                        <span>Верхнее значение β</span>
+                        <strong id="beta">—</strong>
+                    </div>
+                </div>
+
+                <p id="saddleStatus" class="muted">
+                    Ожидание решения
+                </p>
+            </section>
+
+            <section class="panel">
+                <span class="eyebrow">РЕЗУЛЬТАТ</span>
+                <h2>Оптимальные стратегии</h2>
+
+                <div id="answer">
+                    Решение пока не получено.
+                </div>
+            </section>
+
+        </aside>
+
+        <!-- Правая панель -->
+        <div class="main-content">
+
+            <section class="panel">
+                <div class="section-header">
+                    <div>
+                        <span class="eyebrow">02 / ВИЗУАЛИЗАЦИЯ</span>
+                        <h2>Графическое решение</h2>
+                    </div>
+
+                    <span id="graphType" class="tag">
+                        Ожидание
+                    </span>
+                </div>
+
+                <div class="graph-wrapper">
+                    <canvas id="graph" width="900" height="520"></canvas>
+                    <div id="tooltip"></div>
+                </div>
+
+                <div id="legend"></div>
+
+                <div class="probability-control">
+
+                    <div class="section-header">
+                        <h3>Исследование вероятностей</h3>
+                        <strong id="probabilityValue">0.500</strong>
+                    </div>
+
+                    <input type="range"
+                           id="probability"
+                           min="0"
+                           max="1"
+                           step="0.001"
+                           value="0.5"
+                           oninput="changeProbability(this.value)">
+
+                    <div class="range-labels">
+                        <span>0</span>
+                        <span>0.5</span>
+                        <span>1</span>
+                    </div>
+
+                    <div class="probability-bar">
+                        <div id="probabilityFirst"></div>
+                        <div id="probabilitySecond"></div>
+                    </div>
+
+                    <div class="range-labels">
+                        <span id="firstLabel">x₁ = 50%</span>
+                        <span id="secondLabel">x₂ = 50%</span>
+                    </div>
+
+                    <div id="liveValues"></div>
+
+                    <button class="secondary full" onclick="goToOptimum()">
+                        ◎ Перейти к оптимальной точке
+                    </button>
+
+                </div>
+            </section>
+
+            <section class="panel">
+                <span class="eyebrow">03 / АЛГОРИТМ</span>
+                <h2>Пошаговое решение</h2>
+
+                <div id="stepNavigation"></div>
+
+                <div class="progress-track">
+                    <div id="progress"></div>
+                </div>
+
+                <div id="stepCounter">Этап 0 из 7</div>
+
+                <div id="solution">
+                    Введите матрицу и запустите решение.
+                </div>
+
+                <div class="navigation">
+                    <button class="secondary" onclick="previousStep()">
+                        ← Назад
+                    </button>
+
+                    <button class="secondary" id="playButton"
+                            onclick="toggleAnimation()">
+                        ▶ Автопоказ
+                    </button>
+
+                    <button class="primary" onclick="nextStep()">
+                        Далее →
+                    </button>
+                </div>
+
+                <button class="secondary full" onclick="showAllSteps()">
+                    Показать полное решение
+                </button>
+            </section>
+
+        </div>
+    </div>
+
+    <footer>
+        Matrix Lab · Графический метод · Матричные игры
+    </footer>
+
+</main>
+
+<script src="script.js"></script>
+
+</body>
+</html>
